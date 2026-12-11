@@ -136,6 +136,12 @@ body.gugak .box:has(#map){display:none}
 body.gugak .loopTag{background:#c9372c;color:#fff}
 .c5img{width:100%;aspect-ratio:3/2.4;background:url(img/card5.webp) center 30%/cover,repeating-linear-gradient(90deg,#1f4e8c 0 20px,#c9372c 20px 40px,#e3a72f 40px 60px,#2f7d4f 60px 80px,#f5efe2 80px 100px) top/100% 12px no-repeat,radial-gradient(circle at 50% 55%,#f7eedb,#d9c49c);display:flex;align-items:center;justify-content:center;font-family:"Song Myung",serif;font-size:64px;color:#2a1a10}
 @media(max-width:800px){.c5img{aspect-ratio:3/1.6}}
+.fb{position:fixed;right:16px;bottom:16px;z-index:30;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;background:#ffd84a;color:#3b1470;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.fb:hover{filter:brightness(1.06)}.fb:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fb svg{width:20px;height:20px}
+.beta{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(10,5,30,.72);border:1px solid rgba(255,216,74,.6);color:#ffe9a0;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:700;white-space:nowrap}
+.beta b{color:#ffd84a}
+@media(max-width:600px){.fb{right:10px;bottom:10px;padding:0 14px;font-size:14px}.beta{font-size:12px;top:10px;white-space:normal;text-align:center;width:max-content;max-width:92vw}}
 .loopTag{display:inline-block;background:#ffd84a;color:#3b1470;font-weight:700;border-radius:999px;padding:0 10px;font-size:13px;margin-right:6px}
 @media(max-width:700px){.title{width:100%}.bpm{font-size:28px}input[type=range]{width:120px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -144,6 +150,7 @@ body.gugak .loopTag{background:#c9372c;color:#fff}
 <body>
 <section id="scTitle" class="screen">
   <img class="logo" src="img/logo.webp" alt="호시TOMTOM">
+  <div class="beta"><b>가오픈 버전</b> · 써 보시고 오른쪽 아래 '의견 보내기'로 의견 주세요!</div>
   <div class="sub">드럼패드 리듬 연습</div>
   <button class="big" id="goSelect">시작하기</button>
   <div class="umf"><img src="img/umflix.webp" alt="음플릭스"></div>
@@ -236,6 +243,7 @@ body.gugak .loopTag{background:#c9372c;color:#fff}
   </div>
 </div>
 </section>
+<a class="fb" id="fbBtn" href="https://docs.google.com/forms/d/e/1FAIpQLScDfBMpm3ehu4HEjGLe09KMY3msHJRpaFP7nDhEybLD5v0V_A/viewform" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>의견 보내기</a>
 <div id="clearOv" hidden>
   <h2>CLEAR!</h2>
   <div id="clearStars"></div>
@@ -795,6 +803,18 @@ $('goal').onchange=()=>{const g=+$('goal').value;if(g){lastGoal=g;store.set('las
 $('svg').addEventListener('pointerdown',e=>{if(!touchMode)return;const g=e.target.closest('[data-p]');if(g){e.preventDefault();padHit(g.dataset.p)}});
 $('touch').onchange=()=>setTouch($('touch').checked);
 $('touchSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setTouch(b.dataset.v==='1'));
+const APP_VER='2026.12.11';
+const FORM_PRE='https://docs.google.com/forms/d/e/1FAIpQLScDfBMpm3ehu4HEjGLe09KMY3msHJRpaFP7nDhEybLD5v0V_A/viewform?usp=pp_url&entry.365612069=';
+function envInfo(){
+  const u=navigator.userAgent||'';
+  const dev=/iPhone/.test(u)?'아이폰':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'아이패드':/Android/.test(u)?(/Mobile/.test(u)?'안드로이드폰':'안드로이드태블릿'):/CrOS/.test(u)?'크롬북':/Windows/.test(u)?'윈도우PC':/Macintosh/.test(u)?'맥':'기타';
+  const br=/KAKAOTALK/i.test(u)?'카톡브라우저':/NAVER|Whale/.test(u)?'웨일·네이버':/SamsungBrowser/.test(u)?'삼성인터넷':/Edg\//.test(u)?'엣지':/CriOS|Chrome\//.test(u)?'크롬':/Safari/.test(u)?'사파리':'기타';
+  const scr=$('scPlay').hidden?($('scSelect').hidden?'시작화면':'모드고르기'):'연주화면';
+  const host=/github\.io/.test(location.hostname)?'GitHub':'아티팩트';
+  return `v${APP_VER} | ${dev}·${br} | ${innerWidth}x${innerHeight} | 화면:${scr} | 리듬:${pat?pat.n:'-'} | 터치:${touchMode?'켬':'끔'} | ${Math.round(effBpm())}BPM | ${host}`;
+}
+function updFb(){try{$('fbBtn').href=FORM_PRE+encodeURIComponent(envInfo())}catch(e){}}
+['pointerdown','focus','mouseenter','click'].forEach(ev=>$('fbBtn').addEventListener(ev,updFb));
 buildMap();loadPat(curKey);setStyle(playStyle);setTouch(store.get('touch',false));requestAnimationFrame(frame);
 }
 </script>
